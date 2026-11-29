@@ -26,6 +26,15 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle bundle){super.onCreate(bundle);getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);startForegroundService(new Intent(this,ReceiverService.class));build();}
     @Override public void onResume(){super.onResume();handler.post(refresh);}
     @Override public void onPause(){handler.removeCallbacks(refresh);super.onPause();}
+
+    @Override public void onBackPressed(){
+        // Dialogs handle their own Back; here we are on the receiver's main screen.
+        // Open the active launcher without stopping the foreground receiver.
+        Intent home=new Intent(Intent.ACTION_MAIN);
+        home.addCategory(Intent.CATEGORY_HOME);
+        try{startActivity(home);}
+        catch(ActivityNotFoundException|SecurityException ignored){finish();}
+    }
     private TextView text(String value,int color,boolean bold){TextView view=new TextView(this);view.setText(value);view.setTextColor(color);view.setIncludeFontPadding(false);view.setTypeface(Typeface.create(bold?"sans-serif-medium":"sans-serif",bold?Typeface.BOLD:Typeface.NORMAL));return view;}
     private GradientDrawable glass(float radius,boolean focused){GradientDrawable shape=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xeeffffff,0x70ffffff,0xb0ffffff});shape.setCornerRadius(radius);shape.setStroke(focused?3:2,focused?0xff0071e3:0xeeffffff);return shape;}
     private Button button(String value,View.OnClickListener listener){Button button=new Button(this);button.setText(value);button.setTextColor(INK);button.setAllCaps(false);button.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));button.setMinHeight(0);button.setMinimumHeight(0);button.setPadding(12,0,12,0);StateListDrawable states=new StateListDrawable();states.addState(new int[]{android.R.attr.state_focused},glass(32,true));states.addState(new int[]{android.R.attr.state_pressed},glass(32,true));states.addState(new int[]{},glass(32,false));button.setBackground(states);button.setElevation(3);button.setOnClickListener(listener);return button;}
