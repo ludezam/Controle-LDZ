@@ -20,15 +20,22 @@ Controle remoto local para Android TV e projetores Android. O aparelho executa u
 
 ## Atualizações
 
-O app consulta a release mais recente de [Controle LDZ no GitHub](https://github.com/ludezam/Controle-LDZ/releases/latest). A instalação requer confirmação do Android; na primeira atualização, pode ser necessário permitir que Controle LDZ instale apps desconhecidos nas configurações do sistema. O atualizador só aceita APKs assinados com a chave oficial e publicados na release.
+A versão estável mais recente pode ser baixada em [Releases do Controle LDZ](https://github.com/ludezam/Controle-LDZ/releases/latest). Na TV, abra **Configurações → Buscar atualizações** para consultar a mesma release. A instalação requer confirmação do Android; na primeira atualização, pode ser necessário permitir que Controle LDZ instale apps desconhecidos nas configurações do sistema. O atualizador só aceita APKs assinados com a chave oficial e publicados na release.
 
 ## Capturas da interface
 
-As imagens abaixo mostram a página de controle nos dois temas disponíveis:
+Prévia da interface móvel nos temas **Prateado** e **Meia-noite**, renderizada com os arquivos da versão publicada **1.5.3** do Controle LDZ. A conexão, o estado da TV e a lista de aplicativos são simulados; não são capturas de uma TV conectada.
 
-| Prateado | Meia-noite |
-|---|---|
-| ![Controle LDZ no tema prateado](docs/screenshots/controle-prateado.png) | ![Controle LDZ no tema meia-noite](docs/screenshots/controle-meia-noite.png) |
+<table>
+  <tr>
+    <th scope="col">Prateado</th>
+    <th scope="col">Meia-noite</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/screenshots/controle-prateado.png"><img src="docs/screenshots/controle-prateado.png" alt="Controle LDZ no tema Prateado" width="270"></a></td>
+    <td align="center"><a href="docs/screenshots/controle-meia-noite.png"><img src="docs/screenshots/controle-meia-noite.png" alt="Controle LDZ no tema Meia-noite" width="270"></a></td>
+  </tr>
+</table>
 
 ## Como conectar
 
@@ -62,7 +69,7 @@ $env:ANDROID_BUILD_TOOLS_ROOT = 'C:\Users\ludez\Documents\Codex\tools\android-bu
 .\build-apk.ps1
 ```
 
-O script gera `outputs/Controle-LDZ-1.5.0.apk`, com o nome exigido pelo atualizador integrado. A dependência ZXing Core 3.5.3 e a licença Apache 2.0 estão em `libs/` e em `app/src/main/assets/licenses/`.
+O script gera um APK local em `outputs/`. Ao publicar uma versão, o nome do APK deve corresponder à tag: por exemplo, `Controle-LDZ-1.5.3.apk` para `v1.5.3`. A dependência ZXing Core 3.5.3 e a licença Apache 2.0 estão em `libs/` e em `app/src/main/assets/licenses/`.
 
 O keystore de desenvolvimento fica em `.android/` e não é publicado. Uma instalação existente só aceita atualizações assinadas com a mesma chave privada; preserve seu keystore e não o envie ao GitHub. Cada clone novo gera uma chave de desenvolvimento própria.
 
