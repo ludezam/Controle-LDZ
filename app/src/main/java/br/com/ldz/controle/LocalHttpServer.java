@@ -43,6 +43,9 @@ final class LocalHttpServer {
                     else if(path.equals("/api/tv/settings")&&method.equals("GET"))reply(output,200,"application/json",bytes(service.tvSettings().toString()));
                     else if(path.equals("/api/tv/settings")&&method.equals("POST"))reply(output,200,"application/json",bytes(service.setTvSetting(new JSONObject(new String(body,StandardCharsets.UTF_8))).toString()));
                     else if(path.equals("/api/tv/photos")&&method.equals("POST"))reply(output,200,"application/json",bytes(service.importTvPhoto(body,contentType).toString()));
+                    else if(path.equals("/api/tv/photos")&&method.equals("GET"))reply(output,200,"application/json",bytes(service.tvPhotos().toString()));
+                    else if(path.equals("/api/tv/photos/delete")&&method.equals("POST"))reply(output,200,"application/json",bytes(service.deleteTvPhoto(new JSONObject(new String(body,StandardCharsets.UTF_8)).optString("name")).toString()));
+                    else if(path.equals("/api/tv/photos/select")&&method.equals("POST"))reply(output,200,"application/json",bytes(service.selectTvPhoto(new JSONObject(new String(body,StandardCharsets.UTF_8)).optString("name")).toString()));
                     else if(path.equals("/api/tv/photos")&&method.equals("DELETE"))reply(output,200,"application/json",bytes(service.clearTvPhotos().toString()));
                     else if(path.equals("/api/command")&&method.equals("POST")){String message=service.execute(new JSONObject(new String(body,StandardCharsets.UTF_8)));reply(output,200,"application/json",bytes(new JSONObject().put("ok",true).put("message",message).toString()));}
                     else reply(output,404,"application/json",jsonError("Rota indisponível"));return;
@@ -59,6 +62,6 @@ final class LocalHttpServer {
     private static byte[] bytes(String value){return value.getBytes(StandardCharsets.UTF_8);}
     private static void reply(OutputStream output,int status,String type,byte[] body)throws IOException{
         String reason=status==200?"OK":status==401?"Unauthorized":status==404?"Not Found":"Request Failed";
-        String headers="HTTP/1.1 "+status+" "+reason+"\r\nContent-Type: "+type+"\r\nContent-Length: "+body.length+"\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'\r\n\r\n";output.write(headers.getBytes(StandardCharsets.US_ASCII));output.write(body);output.flush();
+        String headers="HTTP/1.1 "+status+" "+reason+"\r\nContent-Type: "+type+"\r\nContent-Length: "+body.length+"\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'\r\n\r\n";output.write(headers.getBytes(StandardCharsets.US_ASCII));output.write(body);output.flush();
     }
 }
