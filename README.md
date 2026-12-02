@@ -24,7 +24,7 @@ A versão estável mais recente pode ser baixada em [Releases do Controle LDZ](h
 
 ## Capturas da interface
 
-Prévia da interface móvel nos temas **Prateado** e **Meia-noite**, renderizada com os arquivos da versão publicada **1.5.3** do Controle LDZ. A conexão, o estado da TV e a lista de aplicativos são simulados; não são capturas de uma TV conectada.
+Prévia da interface móvel nos temas **Prateado** e **Meia-noite**. A conexão, o estado da TV e a lista de aplicativos são simulados; não são capturas de uma TV conectada.
 
 <table>
   <tr>
@@ -36,6 +36,10 @@ Prévia da interface móvel nos temas **Prateado** e **Meia-noite**, renderizada
     <td align="center"><a href="docs/screenshots/controle-meia-noite.png"><img src="docs/screenshots/controle-meia-noite.png" alt="Controle LDZ no tema Meia-noite" width="270"></a></td>
   </tr>
 </table>
+
+Captura real do app **Controle LDZ 1.5.6** em uma TV TCL com Android 9. O QR code, o endereço local e o código de pareamento foram ocultados.
+
+<p align="center"><a href="docs/screenshots/controle-tv.png"><img src="docs/screenshots/controle-tv.png" alt="Controle LDZ 1.5.6 aberto em uma TV TCL; dados de pareamento ocultados" width="800"></a></p>
 
 ## Como conectar
 
