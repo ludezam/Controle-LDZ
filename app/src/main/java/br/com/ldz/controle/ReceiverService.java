@@ -34,6 +34,8 @@ public final class ReceiverService extends Service {
     private SharedPreferences preferences;
     private volatile long lastConnectAttempt;
     private final Map<String,Long> sessions=new ConcurrentHashMap<>();
+    private final Map<String,Long> activeClients=new ConcurrentHashMap<>();
+    private static final long ACTIVE_CLIENT_WINDOW_MS=10000L;
     private final Map<String,long[]> attempts=new ConcurrentHashMap<>();
     private volatile String cachedApps="[]";
     private volatile long appsAt=0;
@@ -79,14 +81,15 @@ public final class ReceiverService extends Service {
     synchronized String pair(String supplied,String ip)throws IOException{
         long now=System.currentTimeMillis();long[] attempt=attempts.get(ip);if(attempt==null||now-attempt[1]>60000){if(attempts.size()>128)attempts.clear();attempt=new long[]{0,now};attempts.put(ip,attempt);}if(attempt[0]>=5)throw new IOException("Muitas tentativas. Aguarde um minuto.");
         if(!java.security.MessageDigest.isEqual(pin.getBytes(StandardCharsets.UTF_8),supplied.getBytes(StandardCharsets.UTF_8))&&!java.security.MessageDigest.isEqual(pairSecret.getBytes(StandardCharsets.UTF_8),supplied.getBytes(StandardCharsets.UTF_8))){attempt[0]++;throw new IOException("Código incorreto. Confira a TV.");}
-        attempts.remove(ip);sessions.entrySet().removeIf(entry->entry.getValue()<now);
-        if(sessions.size()>=8){String oldest=null;long oldestAt=Long.MAX_VALUE;for(Map.Entry<String,Long> entry:sessions.entrySet())if(entry.getValue()<oldestAt){oldestAt=entry.getValue();oldest=entry.getKey();}if(oldest!=null)sessions.remove(oldest);}
+        attempts.remove(ip);sessions.entrySet().removeIf(entry->entry.getValue()<now);activeClients.keySet().retainAll(sessions.keySet());
+        if(sessions.size()>=8){String oldest=null;long oldestAt=Long.MAX_VALUE;for(Map.Entry<String,Long> entry:sessions.entrySet())if(entry.getValue()<oldestAt){oldestAt=entry.getValue();oldest=entry.getKey();}if(oldest!=null){sessions.remove(oldest);activeClients.remove(oldest);}}
         String token=randomToken(32);sessions.put(token,now+30L*24*60*60*1000);JSONObject object=new JSONObject();try{for(Map.Entry<String,Long> entry:sessions.entrySet())object.put(entry.getKey(),entry.getValue());}catch(JSONException ignored){}preferences.edit().putString("sessions",object.toString()).apply();return token;
     }
-    boolean authenticated(String bearer){if(bearer==null||!bearer.startsWith("Bearer "))return false;Long expires=sessions.get(bearer.substring(7));return expires!=null&&expires>System.currentTimeMillis();}
+    boolean authenticated(String bearer){if(bearer==null||!bearer.startsWith("Bearer "))return false;String token=bearer.substring(7);Long expires=sessions.get(token);long now=System.currentTimeMillis();if(expires==null||expires<=now){activeClients.remove(token);return false;}activeClients.put(token,now);return true;}
+    int connectedDeviceCount(){long cutoff=System.currentTimeMillis()-ACTIVE_CLIENT_WINDOW_MS;activeClients.entrySet().removeIf(entry->entry.getValue()<cutoff||!sessions.containsKey(entry.getKey()));return activeClients.size();}
     JSONObject status()throws JSONException{
         if(!adb.ready()&&preferences.getBoolean("autoconnect",false))authorize();
-        return new JSONObject().put("name",deviceName()).put("version","1.5.5").put("ready",adb.ready()).put("state",adb.state).put("detail",adb.detail).put("keyboardConfigured",("br.com.ldz.controle/.RemoteIme").equals(Settings.Secure.getString(getContentResolver(),Settings.Secure.DEFAULT_INPUT_METHOD)));
+        return new JSONObject().put("name",deviceName()).put("version","1.5.6").put("ready",adb.ready()).put("state",adb.state).put("detail",adb.detail).put("connectedDevices",connectedDeviceCount()).put("keyboardConfigured",("br.com.ldz.controle/.RemoteIme").equals(Settings.Secure.getString(getContentResolver(),Settings.Secure.DEFAULT_INPUT_METHOD)));
     }
     String execute(JSONObject request)throws Exception{
         Future<String> job;
@@ -98,6 +101,8 @@ public final class ReceiverService extends Service {
         if(action.equals("text")){String text=request.optString("text");if(text.length()>2000)throw new IOException("Envie até 2.000 caracteres por vez.");if(!RemoteIme.send(text,false))throw new IOException("Selecione um campo na TV e ative o Teclado Controle LDZ.");return "Texto enviado";}
         if(action.equals("submit")){if(RemoteIme.send("",true))return "Pesquisa enviada";action="enter";}
         if(!adb.ready()){if(action.equals("power"))adb.connect();else{authorize();throw new IOException(adb.detail);}}
+        if(action.equals("settings")){String output=sendShell("am start -a android.settings.SETTINGS");if(output.contains("Error:")||output.contains("Exception"))throw new IOException("O Android não abriu as configurações");return "Configurações da TV abertas";}
+        if(action.equals("ok_long")){String output=sendShell("input keyevent --longpress 23");if(!output.isEmpty())throw new IOException("O Android recusou o comando");return "OK pressionado";}
         if(action.equals("power")){
             String output=sendShell("input keyevent 26");if(!output.isEmpty())throw new IOException("O Android recusou o comando de energia");return "Comando de energia enviado";
         }

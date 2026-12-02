@@ -69,7 +69,7 @@ $env:ANDROID_BUILD_TOOLS_ROOT = 'C:\Users\ludez\Documents\Codex\tools\android-bu
 .\build-apk.ps1
 ```
 
-O script gera `outputs/Controle-LDZ-1.5.5.apk`, com o nome exigido pelo atualizador integrado. A dependência ZXing Core 3.5.3 e a licença Apache 2.0 estão em `libs/` e em `app/src/main/assets/licenses/`.
+O script gera `outputs/Controle-LDZ-1.5.6.apk`, com o nome exigido pelo atualizador integrado. A dependência ZXing Core 3.5.3 e a licença Apache 2.0 estão em `libs/` e em `app/src/main/assets/licenses/`.
 
 O keystore de desenvolvimento fica em `.android/` e não é publicado. Uma instalação existente só aceita atualizações assinadas com a mesma chave privada; preserve seu keystore e não o envie ao GitHub. Cada clone novo gera uma chave de desenvolvimento própria.
 
@@ -89,7 +89,7 @@ Este repositório ainda não define uma licença de reutilização para o códig
 
 ## Integração com TV LDZ
 
-O **Controle LDZ 1.5.5** integra a página **Personalizar** às autoridades próprias do [TV LDZ 2.3.0](https://github.com/ludezam/TV-LDZ/releases/tag/v2.3.0), mantendo o app independente do FreeMyTV.
+O **Controle LDZ 1.5.6** restaura a interface móvel da versão 1.5.4 e integra a página **Personalizar** às autoridades próprias do [TV LDZ 2.3.0](https://github.com/ludezam/TV-LDZ/releases/tag/v2.3.0). O app continua independente do FreeMyTV.
 
 A página **Personalizar** permite alterar opções da tela inicial e enviar fotos para o TV LDZ 2.3.0. O Controle LDZ mantém seu próprio identificador de pacote para permitir atualizações diretas.
 
