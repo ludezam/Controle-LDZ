@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "1.5.7",
-  "tag": "v1.5.7",
-  "apk": "Controle-LDZ-1.5.7.apk",
-  "size": 4531770,
-  "sha256": "472321eb51e4cd955a1daea948000f66f7eb1c08d10ab46c682918fdc23e62a2",
+  "version": "1.5.8",
+  "tag": "v1.5.8",
+  "apk": "Controle-LDZ-1.5.8.apk",
+  "size": 4535866,
+  "sha256": "1f70c65f24ed3b8a1947d9ba40d256fa06c076c18fba0cc77dd50e24b0aba695",
   "package": "br.com.ldz.controle"
 }
